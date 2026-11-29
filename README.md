@@ -5,7 +5,7 @@ Use it for text or arbitrary bytes, including NUL and malformed UTF-8.
 goose-bstr follows the core byte-string behavior of Rust's
 [bstr](https://github.com/BurntSushi/bstr).
 
-**[API reference and examples](API.md)** · [Releases](https://github.com/sstadick/goose-bstr/releases)
+**[Usage guide](https://sstadick.github.io/gooseverse/goose-bstr/) · [API reference](https://sstadick.github.io/gooseverse/goose-bstr/api/)** · [Releases](https://github.com/sstadick/goose-bstr/releases)
 
 ## Get started
 
