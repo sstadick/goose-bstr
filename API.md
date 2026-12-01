@@ -36,36 +36,37 @@
 - [`bstr::repeatn`](#api-32)
 - [`bstr::lines_with_terminator`](#api-33)
 - [`bstr::lines`](#api-34)
-- [`bstr::find_non_ascii_byte`](#api-35)
-- [`bstr::is_ascii`](#api-36)
-- [`bstr::make_ascii_lowercase`](#api-37)
-- [`bstr::make_ascii_uppercase`](#api-38)
-- [`bstr::to_ascii_lowercase`](#api-39)
-- [`bstr::to_ascii_uppercase`](#api-40)
-- [`bstr::reverse_bytes`](#api-41)
-- [`bstr::reverse_chars`](#api-42)
-- [`bstr::escape_bytes`](#api-43)
-- [`bstr::unescape_bytes`](#api-44)
-- [`bstr::decode_utf8`](#api-45)
-- [`bstr::decode_last_utf8`](#api-46)
-- [`bstr::decode_utf8_lossy`](#api-47)
-- [`bstr::decode_last_utf8_lossy`](#api-48)
-- [`bstr::char_indices`](#api-49)
-- [`bstr::chars`](#api-50)
-- [`bstr::validate_utf8`](#api-51)
-- [`bstr::is_utf8`](#api-52)
-- [`bstr::utf8_chunks`](#api-53)
-- [`bstr::to_str_lossy_into`](#api-54)
-- [`bstr::to_str_lossy`](#api-55)
-- [`bstr::is_whitespace`](#api-56)
-- [`bstr::trim_start_with`](#api-57)
-- [`bstr::trim_end_with`](#api-58)
-- [`bstr::trim_with`](#api-59)
-- [`bstr::trim_start`](#api-60)
-- [`bstr::trim_end`](#api-61)
-- [`bstr::trim`](#api-62)
-- [`bstr::fields_with`](#api-63)
-- [`bstr::fields`](#api-64)
+- [`bstr::lines_by_byte`](#api-35)
+- [`bstr::find_non_ascii_byte`](#api-36)
+- [`bstr::is_ascii`](#api-37)
+- [`bstr::make_ascii_lowercase`](#api-38)
+- [`bstr::make_ascii_uppercase`](#api-39)
+- [`bstr::to_ascii_lowercase`](#api-40)
+- [`bstr::to_ascii_uppercase`](#api-41)
+- [`bstr::reverse_bytes`](#api-42)
+- [`bstr::reverse_chars`](#api-43)
+- [`bstr::escape_bytes`](#api-44)
+- [`bstr::unescape_bytes`](#api-45)
+- [`bstr::decode_utf8`](#api-46)
+- [`bstr::decode_last_utf8`](#api-47)
+- [`bstr::decode_utf8_lossy`](#api-48)
+- [`bstr::decode_last_utf8_lossy`](#api-49)
+- [`bstr::char_indices`](#api-50)
+- [`bstr::chars`](#api-51)
+- [`bstr::validate_utf8`](#api-52)
+- [`bstr::is_utf8`](#api-53)
+- [`bstr::utf8_chunks`](#api-54)
+- [`bstr::to_str_lossy_into`](#api-55)
+- [`bstr::to_str_lossy`](#api-56)
+- [`bstr::is_whitespace`](#api-57)
+- [`bstr::trim_start_with`](#api-58)
+- [`bstr::trim_end_with`](#api-59)
+- [`bstr::trim_with`](#api-60)
+- [`bstr::trim_start`](#api-61)
+- [`bstr::trim_end`](#api-62)
+- [`bstr::trim`](#api-63)
+- [`bstr::fields_with`](#api-64)
+- [`bstr::fields`](#api-65)
 
 <a id="api-1"></a>
 
@@ -677,7 +678,7 @@ assert(bstr::repeatn("ab", 0) == "");
 
 ## `bstr::lines_with_terminator`
 
-[source](bstr.goose#L371-L377)
+[source](bstr.goose#L371-L380)
 
 ```goose
 fn lines_with_terminator<F>(s: const u8[:])
@@ -697,7 +698,7 @@ assert(rows.len == 2 && rows[0] == "a\r\n" && rows[1] == "b\n");
 
 ## `bstr::lines`
 
-[source](bstr.goose#L388-L397)
+[source](bstr.goose#L400-L402)
 
 ```goose
 fn lines<F>(s: const u8[:])
@@ -715,9 +716,28 @@ assert(rows.len == 2 && rows[0] == "a" && rows[1] == "b");
 
 <a id="api-35"></a>
 
+## `bstr::lines_by_byte`
+
+[source](bstr.goose#L412-L422)
+
+```goose
+fn lines_by_byte<F>(s: const u8[:])
+```
+
+Call F(line) for the same borrowed lines as lines, scanning byte by byte
+for short records. A final unterminated line is included.
+
+```goose
+var rows: const u8[:][>..] = [];
+bstr::lines_by_byte("1\n22\r\n3") { row => rows.push(row); }
+assert(rows.len == 3 && rows[1] == "22" && rows[2] == "3");
+```
+
+<a id="api-36"></a>
+
 ## `bstr::find_non_ascii_byte`
 
-[source](bstr.goose#L405-L408)
+[source](bstr.goose#L430-L433)
 
 ```goose
 fn find_non_ascii_byte(s: const u8[:]) -> i64
@@ -730,11 +750,11 @@ assert(bstr::find_non_ascii_byte("café") == 3);
 assert(bstr::find_non_ascii_byte("goose") == -1);
 ```
 
-<a id="api-36"></a>
+<a id="api-37"></a>
 
 ## `bstr::is_ascii`
 
-[source](bstr.goose#L416-L416)
+[source](bstr.goose#L441-L441)
 
 ```goose
 fn is_ascii(s: const u8[:]) -> bool
@@ -747,11 +767,11 @@ assert(bstr::is_ascii("a\0b"));
 assert(!bstr::is_ascii("café"));
 ```
 
-<a id="api-37"></a>
+<a id="api-38"></a>
 
 ## `bstr::make_ascii_lowercase`
 
-[source](bstr.goose#L426-L431)
+[source](bstr.goose#L451-L456)
 
 ```goose
 fn make_ascii_lowercase(s: u8[:])
@@ -766,11 +786,11 @@ bstr::make_ascii_lowercase(bytes);
 assert(bytes == "goose\xFF");
 ```
 
-<a id="api-38"></a>
+<a id="api-39"></a>
 
 ## `bstr::make_ascii_uppercase`
 
-[source](bstr.goose#L441-L446)
+[source](bstr.goose#L466-L471)
 
 ```goose
 fn make_ascii_uppercase(s: u8[:])
@@ -785,11 +805,11 @@ bstr::make_ascii_uppercase(bytes);
 assert(bytes == "GOOSE\xFF");
 ```
 
-<a id="api-39"></a>
+<a id="api-40"></a>
 
 ## `bstr::to_ascii_lowercase`
 
-[source](bstr.goose#L454-L459)
+[source](bstr.goose#L479-L484)
 
 ```goose
 fn to_ascii_lowercase(s: const u8[:]) -> u8[>..]
@@ -802,11 +822,11 @@ are unchanged; this is not Unicode case conversion.
 assert(bstr::to_ascii_lowercase("CAFÉ") == "cafÉ");
 ```
 
-<a id="api-40"></a>
+<a id="api-41"></a>
 
 ## `bstr::to_ascii_uppercase`
 
-[source](bstr.goose#L467-L472)
+[source](bstr.goose#L492-L497)
 
 ```goose
 fn to_ascii_uppercase(s: const u8[:]) -> u8[>..]
@@ -819,11 +839,11 @@ are unchanged; this is not Unicode case conversion.
 assert(bstr::to_ascii_uppercase("café") == "CAFé");
 ```
 
-<a id="api-41"></a>
+<a id="api-42"></a>
 
 ## `bstr::reverse_bytes`
 
-[source](bstr.goose#L482-L488)
+[source](bstr.goose#L507-L513)
 
 ```goose
 fn reverse_bytes(s: u8[:])
@@ -838,11 +858,11 @@ bstr::reverse_bytes(bytes);
 assert(bytes == "cb\0a");
 ```
 
-<a id="api-42"></a>
+<a id="api-43"></a>
 
 ## `bstr::reverse_chars`
 
-[source](bstr.goose#L499-L507)
+[source](bstr.goose#L524-L532)
 
 ```goose
 fn reverse_chars(s: u8[:])
@@ -858,11 +878,11 @@ bstr::reverse_chars(bytes);
 assert(bytes == "\xFFéa");
 ```
 
-<a id="api-43"></a>
+<a id="api-44"></a>
 
 ## `bstr::escape_bytes`
 
-[source](bstr.goose#L517-L539)
+[source](bstr.goose#L542-L564)
 
 ```goose
 fn escape_bytes(s: const u8[:]) -> u8[>..]
@@ -877,11 +897,11 @@ assert(bstr::escape_bytes("a \xFF\n") == "a\\x20\\xFF\\n");
 assert(bstr::escape_bytes("café") == "café");
 ```
 
-<a id="api-44"></a>
+<a id="api-45"></a>
 
 ## `bstr::unescape_bytes`
 
-[source](bstr.goose#L551-L584)
+[source](bstr.goose#L576-L609)
 
 ```goose
 fn unescape_bytes(s: const u8[:]) -> u8[>..]
@@ -898,7 +918,7 @@ assert(bstr::unescape_bytes("\\xZ\\q") == "\\xZ\\q");
 assert(bstr::unescape_bytes(bstr::escape_bytes("a\0\xFF")) == "a\0\xFF");
 ```
 
-<a id="api-45"></a>
+<a id="api-46"></a>
 
 ## `bstr::decode_utf8`
 
@@ -917,7 +937,7 @@ let cp, size, valid = bstr::decode_utf8("é!");
 assert(cp == 0xE9 && size == 2 && valid);
 ```
 
-<a id="api-46"></a>
+<a id="api-47"></a>
 
 ## `bstr::decode_last_utf8`
 
@@ -936,7 +956,7 @@ let cp, size, valid = bstr::decode_last_utf8("!é");
 assert(cp == 0xE9 && size == 2 && valid);
 ```
 
-<a id="api-47"></a>
+<a id="api-48"></a>
 
 ## `bstr::decode_utf8_lossy`
 
@@ -954,7 +974,7 @@ let cp, size = bstr::decode_utf8_lossy("\xE2\x82!");
 assert(cp == 0xFFFD && size == 2);
 ```
 
-<a id="api-48"></a>
+<a id="api-49"></a>
 
 ## `bstr::decode_last_utf8_lossy`
 
@@ -972,7 +992,7 @@ let cp, size = bstr::decode_last_utf8_lossy("!\xE2\x82");
 assert(cp == 0xFFFD && size == 2);
 ```
 
-<a id="api-49"></a>
+<a id="api-50"></a>
 
 ## `bstr::char_indices`
 
@@ -995,7 +1015,7 @@ bstr::char_indices("aé\xFF") { start, end, cp =>
 assert(starts.len == 3 && starts[2] == 3);
 ```
 
-<a id="api-50"></a>
+<a id="api-51"></a>
 
 ## `bstr::chars`
 
@@ -1014,7 +1034,7 @@ bstr::chars("é\xFF") { cp => points.push(cp); }
 assert(points.len == 2 && points[0] == 0xE9 && points[1] == 0xFFFD);
 ```
 
-<a id="api-51"></a>
+<a id="api-52"></a>
 
 ## `bstr::validate_utf8`
 
@@ -1034,7 +1054,7 @@ let valid_end, no_error = bstr::validate_utf8("é");
 assert(valid_end == 2 && no_error == 0);
 ```
 
-<a id="api-52"></a>
+<a id="api-53"></a>
 
 ## `bstr::is_utf8`
 
@@ -1051,7 +1071,7 @@ assert(bstr::is_utf8("café"));
 assert(!bstr::is_utf8("caf\xFF"));
 ```
 
-<a id="api-53"></a>
+<a id="api-54"></a>
 
 ## `bstr::utf8_chunks`
 
@@ -1075,7 +1095,7 @@ assert(valid_parts.len == 2 && valid_parts[0] == "ok" && valid_parts[1] == "é")
 assert(invalid_parts[0] == "\xFF" && invalid_parts[1] == "");
 ```
 
-<a id="api-54"></a>
+<a id="api-55"></a>
 
 ## `bstr::to_str_lossy_into`
 
@@ -1095,7 +1115,7 @@ bstr::to_str_lossy_into("goose\xFF", out);
 assert(out == "name: goose�");
 ```
 
-<a id="api-55"></a>
+<a id="api-56"></a>
 
 ## `bstr::to_str_lossy`
 
@@ -1112,7 +1132,7 @@ U+FFFD. Valid input is copied unchanged.
 assert(bstr::to_str_lossy("a\xE2\x82!é") == "a�!é");
 ```
 
-<a id="api-56"></a>
+<a id="api-57"></a>
 
 ## `bstr::is_whitespace`
 
@@ -1129,7 +1149,7 @@ assert(bstr::is_whitespace(0xA0)); // Non-breaking space.
 assert(!bstr::is_whitespace(0x200B)); // Zero-width space is not White_Space.
 ```
 
-<a id="api-57"></a>
+<a id="api-58"></a>
 
 ## `bstr::trim_start_with`
 
@@ -1147,7 +1167,7 @@ let name = bstr::trim_start_with("--name--") { cp => cp == '-' };
 assert(name == "name--");
 ```
 
-<a id="api-58"></a>
+<a id="api-59"></a>
 
 ## `bstr::trim_end_with`
 
@@ -1165,7 +1185,7 @@ let name = bstr::trim_end_with("--name--") { cp => cp == '-' };
 assert(name == "--name");
 ```
 
-<a id="api-59"></a>
+<a id="api-60"></a>
 
 ## `bstr::trim_with`
 
@@ -1183,7 +1203,7 @@ let name = bstr::trim_with("--first-last--") { cp => cp == '-' };
 assert(name == "first-last");
 ```
 
-<a id="api-60"></a>
+<a id="api-61"></a>
 
 ## `bstr::trim_start`
 
@@ -1199,7 +1219,7 @@ Return a view borrowing s without leading Unicode White_Space.
 assert(bstr::trim_start("\xC2\xA0name \t") == "name \t"); // Leading NBSP.
 ```
 
-<a id="api-61"></a>
+<a id="api-62"></a>
 
 ## `bstr::trim_end`
 
@@ -1215,7 +1235,7 @@ Return a view borrowing s without trailing Unicode White_Space.
 assert(bstr::trim_end("\t name\xC2\xA0") == "\t name"); // Trailing NBSP.
 ```
 
-<a id="api-62"></a>
+<a id="api-63"></a>
 
 ## `bstr::trim`
 
@@ -1231,7 +1251,7 @@ Return a view borrowing s without Unicode White_Space at either end.
 assert(bstr::trim("\xC2\xA0 first last \t") == "first last");
 ```
 
-<a id="api-63"></a>
+<a id="api-64"></a>
 
 ## `bstr::fields_with`
 
@@ -1252,7 +1272,7 @@ bstr::fields_with(",one,,two,", comma) { part => parts.push(part); }
 assert(parts.len == 2 && parts[0] == "one" && parts[1] == "two");
 ```
 
-<a id="api-64"></a>
+<a id="api-65"></a>
 
 ## `bstr::fields`
 

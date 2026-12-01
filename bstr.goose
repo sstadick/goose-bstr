@@ -369,11 +369,23 @@ fn repeatn(s: const u8[:], n: i64) -> u8[>..] {
 // assert(rows.len == 2 && rows[0] == "a\r\n" && rows[1] == "b\n");
 // ```
 fn lines_with_terminator<F>(s: const u8[:]) {
-    var start = 0;
-    for b, i in s {
-        if b == '\n' { F(s[start..i + 1]); start = i + 1; }
+    var rest = s;
+    while rest.len > 0 {
+        let lf = find_byte(rest, '\n');
+        if lf < 0 { F(rest); return; }
+        let line = rest[..lf + 1];
+        rest = rest[lf + 1..];
+        F(line);
     }
-    if start < s.len { F(s[start..]); }
+}
+
+inline fn trim_line_terminator(line: const u8[:]) -> const u8[:] {
+    var end = line.len;
+    if end > 0 && line[end - 1] == '\n' {
+        end -= 1;
+        if end > 0 && line[end - 1] == '\r' { end -= 1; }
+    }
+    return line[..end];
 }
 
 // Call F(line) for borrowed lines with LF or CRLF terminators removed.
@@ -386,14 +398,27 @@ fn lines_with_terminator<F>(s: const u8[:]) {
 // assert(rows.len == 2 && rows[0] == "a" && rows[1] == "b");
 // ```
 fn lines<F>(s: const u8[:]) {
-    lines_with_terminator(s) { line =>
-        var end = line.len;
-        if line[end - 1] == '\n' {
-            end -= 1;
-            if end > 0 && line[end - 1] == '\r' { end -= 1; }
+    lines_with_terminator(s) { line => F(trim_line_terminator(line)); }
+}
+
+// Call F(line) for the same borrowed lines as lines, scanning byte by byte
+// for short records. A final unterminated line is included.
+//
+// ```goose
+// var rows: const u8[:][>..] = [];
+// bstr::lines_by_byte("1\n22\r\n3") { row => rows.push(row); }
+// assert(rows.len == 3 && rows[1] == "22" && rows[2] == "3");
+// ```
+fn lines_by_byte<F>(s: const u8[:]) {
+    var start = 0;
+    for b, i in s {
+        if b == '\n' {
+            let line = s[start..i + 1];
+            start = i + 1;
+            F(trim_line_terminator(line));
         }
-        F(line[..end]);
     }
+    if start < s.len { F(s[start..]); }
 }
 
 // Return the first offset of a byte >= 128, or -1 if every byte is ASCII.
