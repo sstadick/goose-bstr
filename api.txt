@@ -30,6 +30,7 @@ bstr::replace_into
 bstr::replacen_into
 bstr::repeatn
 bstr::lines
+bstr::lines_by_byte
 bstr::lines_with_terminator
 bstr::fields
 bstr::fields_with

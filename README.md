@@ -66,6 +66,9 @@ the finder. An empty pattern matches every byte boundary, including both ends.
 Iterators call your block once per result. Splits, lines, fields, and trimming
 return borrowed views: keep the input alive while using them.
 
+`lines` uses `find_byte` to locate each LF. For very short records,
+`lines_by_byte` yields the same borrowed lines using a byte-by-byte scan.
+
 ```goose
 var parts: const u8[:][>..] = [];
 bstr::split_str("red,green,blue", ",") { part => parts.push(part); }
@@ -121,7 +124,7 @@ It does not decode Unicode escapes such as `\u{1234}`.
 | Search for a Unicode codepoint | `find_char`, `rfind_char` (return byte offsets) |
 | Iterate matches or split input | `find_iter`, `split_str`, `splitn_str`, `split_once_str` |
 | Replace or repeat bytes | `replace`, `replacen`, `replace_into`, `repeatn` |
-| Read lines or words | `lines`, `lines_with_terminator`, `fields` |
+| Read lines or words | `lines`, `lines_by_byte`, `lines_with_terminator`, `fields` |
 | Trim text | `trim`, `trim_start`, `trim_end`, `trim_with` |
 | Decode or validate UTF-8 | `chars`, `char_indices`, `utf8_chunks`, `validate_utf8`, `to_str_lossy` |
 | Change or inspect bytes | `is_ascii`, `to_ascii_lowercase`, `reverse_bytes`, `reverse_chars`, `escape_bytes` |

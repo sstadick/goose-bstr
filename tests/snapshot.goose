@@ -54,6 +54,8 @@ fn snapshot(s: const u8[:], needle: const u8[:], n: i64) {
     out.push('|');
     bstr::lines(s) { hex(out, it); }
     out.push('|');
+    bstr::lines_by_byte(s) { hex(out, it); }
+    out.push('|');
     bstr::lines_with_terminator(s) { hex(out, it); }
     format(out, "|", bstr::find(s, needle), ",", bstr::rfind(s, needle), ",",
         bstr::find_byteset(s, needle), ",", bstr::rfind_byteset(s, needle), ",",
