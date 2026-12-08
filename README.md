@@ -173,8 +173,8 @@ Search tests cover native vector builds and forced-scalar builds; Linux x86-64
 also tests explicit AVX2 when the runner supports it.
 
 The CI compiler is pinned to Goose
-[`1838de45b8823cac6c3e02a431f0134012212d39`](https://github.com/aardappel/goose/commit/1838de45b8823cac6c3e02a431f0134012212d39)
-(`goose v2026.4-86-g1838de4`, runtime `68cc5acec0ef`), built in Debug mode with
+[`052dc6ff8d749decc0346ee1bb73dc2772385115`](https://github.com/aardappel/goose/commit/052dc6ff8d749decc0346ee1bb73dc2772385115)
+(`goose v2026.6`, runtime `7dae532b125a`), built in Debug mode with
 `-DGOOSE_BUILTIN_LIBS=`. Use that revision to reproduce CI; the historical
 benchmark runner retains its own compiler pin for reproducibility.
 
